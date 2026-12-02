@@ -36,6 +36,8 @@ struct IDToken {
 	#[serde(skip_serializing_if = "Option::is_none")]
 	roles: Option<Vec<String>>,
 	picture: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	nonce: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -122,6 +124,7 @@ impl JWTBuilder {
 		user: &User,
 		config: &Config,
 		roles: Option<Vec<String>>,
+		nonce: Option<String>,
 	) -> Result<String> {
 		let id_token = IDToken {
 			sub: user.id.to_string(),
@@ -133,6 +136,7 @@ impl JWTBuilder {
 			email: user.email.clone(),
 			roles,
 			picture: format!("{}{}", config.picture_url_prefix(), user.id),
+			nonce,
 		};
 		self.encode(&id_token)
 	}
