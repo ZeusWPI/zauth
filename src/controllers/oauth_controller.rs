@@ -61,6 +61,7 @@ pub struct AuthState {
 	pub redirect_uri: String,
 	pub scope: Option<String>,
 	pub client_state: Option<String>,
+	pub nonce: Option<String>,
 }
 
 impl AuthState {
@@ -93,6 +94,7 @@ impl AuthState {
 			redirect_uri: auth_req.redirect_uri,
 			scope: auth_req.scope,
 			client_state: auth_req.state,
+			nonce: auth_req.nonce,
 		}
 	}
 
@@ -126,6 +128,7 @@ pub struct AuthorizationRequest {
 	pub redirect_uri: String,
 	pub scope: Option<String>,
 	pub state: Option<String>,
+	pub nonce: Option<String>,
 }
 
 #[get("/oauth/authorize?<req..>")]
@@ -201,6 +204,7 @@ pub struct UserToken {
 	pub client_name: String,
 	pub redirect_uri: String,
 	pub scope: Option<String>,
+	pub nonce: Option<String>,
 }
 
 #[get("/oauth/grant")]
@@ -274,6 +278,7 @@ async fn authorization_granted(
 			client_id: state.client_id,
 			client_name: state.client_name.clone(),
 			redirect_uri: state.redirect_uri.clone(),
+			nonce: state.nonce.clone(),
 		})
 		.await;
 	let uri = format!(
@@ -379,7 +384,7 @@ pub async fn authorization_code_grant(
 				None
 			};
 			jwt_builder
-				.encode_id_token(&client, &user, config, roles)
+				.encode_id_token(&client, &user, config, roles, token.nonce)
 				.ok()
 		} else {
 			None

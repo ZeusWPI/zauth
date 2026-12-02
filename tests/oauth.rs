@@ -266,6 +266,7 @@ async fn normal_flow() {
 				client_id: client.id,
 				client_name: client.name,
 				redirect_uri: String::from(REDIRECT_URI),
+				nonce: None,
 			})
 			.await;
 
@@ -331,7 +332,7 @@ async fn openid_flow() {
 
 		let authorize_url = format!(
 			"/oauth/authorize?response_type=code&redirect_uri={}&client_id={}&\
-			 state={}&scope=openid",
+			 state={}&scope=openid&nonce=example",
 			url(REDIRECT_URI),
 			url(CLIENT_ID),
 			url(CLIENT_STATE)
@@ -367,6 +368,7 @@ async fn openid_flow() {
 		assert_eq!(id_token["preferred_username"], USER_USERNAME);
 		assert_eq!(id_token["email"], USER_EMAIL);
 		assert_eq!(id_token["roles"], Value::Null);
+		assert_eq!(id_token["nonce"], "example");
 	})
 	.await;
 }
